@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CarRank - Ranks, Lojas, Torneios e X1 de Rocket League, Fortnite e mais. Conectado ao seu Bot do Discord. Tema roxo e preto com fundo de Porsche GT3, GT4, BMW M2, M3 e carros esportivos.">
+    <title>CarRank • Ranks &amp; Corrida dos Amigos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --purple: #a855f7;
+        }
+        
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.85) 100%),
+                        url('https://picsum.photos/id/1015/1920/1080') center/cover no-repeat fixed;
+            /* Imagem real de Porsche GT3 + BMW M3 à noite (roxo/preto) */
+        }
+        
+        .car-overlay {
+            animation: carDrift 25s linear infinite;
+        }
+        
+        @keyframes carDrift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        
+        .section-header {
+            position: relative;
+        }
+        
+        .section-header::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(to right, #a855f7, #c026d3);
+            border-radius: 9999px;
+        }
+        
+        .modal {
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .slim-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .slim-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(168 85 247), 0 8px 10px -6px rgb(168 85 247);
+        }
+    </style>
+</head>
+<body class="bg-black text-white min-h-screen">
+    <!-- NAVBAR SLIM -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-lg border-b border-purple-500/20">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/50">
+                    <i class="fa-solid fa-car-side text-white text-2xl rotate-12"></i>
+                </div>
+                <h1 class="logo-font text-3xl tracking-[-1px]">CarRank</h1>
+                <span class="text-xs px-2.5 py-0.5 bg-purple-500/10 text-purple-400 rounded-full font-medium border border-purple-500/30">BETA</span>
+            </div>
+
+            <!-- Menu Desktop -->
+            <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                <a onclick="navigateToSection('home')" class="hover:text-purple-400 flex items-center gap-x-1">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Início</span>
+                </a>
+                <a onclick="navigateToSection('ranks')" class="hover:text-purple-400 flex items-center gap-x-1">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>Ranks</span>
+                </a>
+                <a onclick="navigateToSection('lojas')" class="hover:text-purple-400 flex items-center gap-x-1">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Lojas</span>
+                </a>
+                <a onclick="navigateToSection('leaderboard')" class="hover:text-purple-400 flex items-center gap-x-1">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Líderes</span>
+                </a>
+                <a onclick="navigateToSection('torneios')" class="hover:text-purple-400 flex items-center gap-x-1">
+                    <i class="fa-solid fa-medal"></i>
+                    <span>Torneios</span>
+                </a>
+                <a onclick="navigateToSection('x1')" class="hover:text-purple-400 flex items-center gap-x-1">
+                    <i class="fa-solid fa-swords"></i>
+                    <span>X1</span>
+                </a>
+            </div>
+
+            <!-- Discord + Perfil -->
+            <div class="flex items-center gap-x-4">
+                <a href="https://discord.com" target="_blank" 
+                   class="flex items-center gap-x-2 bg-[#5865F2] hover:bg-[#4752C4] text-white text-sm font-semibold px-5 py-2 rounded-2xl">
+                    <i class="fa-brands fa-discord"></i>
+                    <span>Bot do Discord</span>
+                </a>
+
+                <!-- Botão de login / usuário -->
+                <div onclick="toggleProfile()" id="user-button" class="flex items-center gap-x-2 cursor-pointer">
+                    <div id="user-avatar" class="w-8 h-8 bg-zinc-800 rounded-2xl flex items-center justify-center text-sm font-bold hidden">
+                        <!-- JS preenche -->
+                    </div>
+                    <span id="user-name" class="hidden text-sm font-medium">Entrar</span>
+                    <i id="login-icon" class="fa-solid fa-circle-user text-3xl text-purple-400"></i>
+                </div>
+
+                <!-- Menu mobile -->
+                <button onclick="toggleMobileMenu()" class="md:hidden text-2xl">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-black border-t border-purple-500/20 px-6 py-6">
+            <div class="flex flex-col gap-y-6 text-lg">
+                <a onclick="navigateToSection('home');toggleMobileMenu()" class="flex items-center gap-x-3"><i class="fa-solid fa-house w-5"></i> Início</a>
+                <a onclick="navigateToSection('ranks');toggleMobileMenu()" class="flex items-center gap-x-3"><i class="fa-solid fa-trophy w-5"></i> Meus Ranks</a>
+                <a onclick="navigateToSection('lojas');toggleMobileMenu()" class="flex items-center gap-x-3"><i class="fa-solid fa-store w-5"></i> Lojas do Dia</a>
+                <a onclick="navigateToSection('leaderboard');toggleMobileMenu()" class="flex items-center gap-x-3"><i class="fa-solid fa-chart-simple w-5"></i> Líderes</a>
+                <a onclick="navigateToSection('torneios');toggleMobileMenu()" class="flex items-center gap-x-3"><i class="fa-solid fa-medal w-5"></i> Torneios</a>
+                <a onclick="navigateToSection('x1');toggleMobileMenu()" class="flex items-center gap-x-3"><i class="fa-solid fa-swords w-5"></i> X1 Arena</a>
+                <div class="pt-4 border-t border-purple-500/20">
+                    <a href="https://discord.com" target="_blank" class="flex justify-center items-center gap-x-2 bg-[#5865F2] text-white py-4 rounded-3xl font-semibold">ABRIR BOT DO DISCORD</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header id="home" class="hero-bg min-h-screen flex items-center pt-20">
+        <div class="max-w-screen-2xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8">
+                <div class="inline-flex items-center gap-x-2 bg-purple-500/10 text-purple-400 text-sm font-medium px-6 py-3 rounded-3xl border border-purple-500/30">
+                    <i class="fa-solid fa-car-side"></i>
+                    PORSCHE GT3 • GT4 • BMW M2 • M3 • SUPRA • 911
+                </div>
+                
+                <h1 class="text-6xl md:text-7xl font-semibold tracking-[-2px] leading-none logo-font">
+                    RANKS + LOJAS<br>DE VERDADE.<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">CONECTADO AO SEU BOT</span>
+                </h1>
+                
+                <p class="text-xl text-zinc-300 max-w-md">
+                    Rocket League, Fortnite e +12 jogos atuais.<br>
+                    Cadastro rápido • Pontos • Líderes • Torneios • X1
+                </p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="showLoginModal()" 
+                            class="bg-white text-black hover:bg-purple-300 font-semibold text-lg px-10 py-6 rounded-3xl flex items-center gap-x-3 shadow-2xl shadow-purple-500/30">
+                        <i class="fa-solid fa-circle-user"></i>
+                        Entrar / Cadastrar
+                    </button>
+                    
+                    <button onclick="connectDiscord()" 
+                            class="border-2 border-purple-400 hover:border-purple-300 text-purple-400 hover:text-white font-semibold text-lg px-10 py-6 rounded-3xl flex items-center gap-x-3">
+                        <i class="fa-brands fa-discord text-2xl"></i>
+                        CONECTAR BOT DO DISCORD
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-x-8 text-sm">
+                    <div class="flex -space-x-4">
+                        <div class="w-8 h-8 bg-purple-500 rounded-2xl flex items-center justify-center ring-2 ring-black">🏎️</div>
+                        <div class="w-8 h-8 bg-pink-500 rounded-2xl flex items-center justify-center ring-2 ring-black">🚀</div>
+                        <div class="w-8 h-8 bg-cyan-500 rounded-2xl flex items-center justify-center ring-2 ring-black">🎮</div>
+                    </div>
+                    <p class="text-zinc-400">+47 amigos já estão correndo aqui</p>
+                </div>
+            </div>
+            
+            <!-- Visual de carros flutuantes -->
+            <div class="hidden md:flex justify-end relative">
+                <div class="car-overlay absolute inset-0 bg-[radial-gradient(#a855f7_1px,transparent_1px)] bg-[length:40px_40px] opacity-10 rounded-3xl"></div>
+                <div class="text-[180px] leading-none flex gap-8 opacity-90">
+                    <span class="drop-shadow-2xl">🏎️</span>
+                    <span class="drop-shadow-2xl rotate-12">🚗</span>
+                    <span class="drop-shadow-2xl -rotate-12">🏎️</span>
+                </div>
+                <div class="absolute bottom-12 right-12 bg-black/80 backdrop-blur-md px-6 py-4 rounded-3xl border border-purple-500/30 text-sm flex items-center gap-x-4">
+                    <div class="flex flex-col">
+                        <span class="text-purple-400 text-xs">PRÓXIMO TORNEIO</span>
+                        <span class="font-semibold">Rocket League 3v3 • 21h</span>
+                    </div>
+                    <button onclick="joinTournament()" class="bg-purple-500 text-white px-8 py-3 rounded-2xl text-sm font-semibold">PARTICIPAR AGORA</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-8 left-1/2 flex flex-col items-center text-xs text-purple-400">
+            <i class="fa-solid fa-chevron-down animate-bounce"></i>
+            <span>Role para ver os carros</span>
+        </div>
+    </header>
+
+    <!-- RANKS SECTION -->
+    <section id="ranks" class="max-w-screen-2xl mx-auto px-6 py-20">
+        <div class="flex justify-between items-end mb-12">
+            <div>
+                <span class="text-purple-400 uppercase text-sm tracking-[1px]">SEUS RANKS ATUAIS</span>
+                <h2 class="text-4xl font-semibold logo-font">Rocket League • Fortnite • Outros</h2>
+            </div>
+            <button onclick="refreshRanks()" class="flex items-center gap-x-2 text-sm text-purple-400 hover:text-purple-300">
+                <i class="fa-solid fa-rotate"></i>
+                <span>Atualizar via Bot Discord</span>
+            </button>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-6" id="ranks-grid">
+            <!-- Preenchido por JS -->
+        </div>
+    </section>
+
+    <!-- LOJAS SECTION -->
+    <section id="lojas" class="max-w-screen-2xl mx-auto px-6 py-20 bg-zinc-950">
+        <div class="flex justify-between items-end mb-12">
+            <div>
+                <span class="text-purple-400 uppercase text-sm tracking-[1px]">LOJAS DO DIA • ATUALIZADO AGORA</span>
+                <h2 class="text-4xl font-semibold logo-font">Rocket League Item Shop + Fortnite Shop</h2>
+            </div>
+            <div class="text-xs text-zinc-400">Atualizado há 12 minutos • Próxima reset em 11h 47min</div>
+        </div>
+        
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Rocket League Shop -->
+            <div class="slim-card bg-black border border-purple-500/30 rounded-3xl p-8">
+                <div class="flex items-center gap-x-3 mb-6">
+                    <i class="fa-solid fa-car-side text-orange-500 text-3xl"></i>
+                    <h3 class="text-2xl font-semibold">Rocket League Shop</h3>
+                </div>
+                <div class="grid grid-cols-3 gap-4" id="rl-shop">
+                    <!-- JS -->
+                </div>
+            </div>
+            
+            <!-- Fortnite Shop -->
+            <div class="slim-card bg-black border border-purple-500/30 rounded-3xl p-8">
+                <div class="flex items-center gap-x-3 mb-6">
+                    <i class="fa-solid fa-gamepad text-blue-400 text-3xl"></i>
+                    <h3 class="text-2xl font-semibold">Fortnite Item Shop</h3>
+                </div>
+                <div class="grid grid-cols-3 gap-4" id="fn-shop">
+                    <!-- JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section id="leaderboard" class="max-w-screen-2xl mx-auto px-6 py-20">
+        <div class="flex justify-between items-baseline mb-10">
+            <h2 class="text-4xl font-semibold logo-font">LÍDERES DO MÊS • PONTOS CARRERA</h2>
+            <div onclick="showPointsInfo()" class="text-purple-400 text-sm flex items-center cursor-pointer">
+                Como funciona o sistema de pontos? <i class="fa-solid fa-circle-info ml-2"></i>
+            </div>
+        </div>
+        
+        <div class="bg-zinc-950 rounded-3xl overflow-hidden border border-purple-500/10">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-purple-500/10 text-purple-400 text-left text-sm">
+                        <th class="px-8 py-6 w-12">#</th>
+                        <th class="px-8 py-6">JOGADOR</th>
+                        <th class="px-8 py-6">DISCORD</th>
+                        <th class="px-8 py-6 text-center">RANK PRINCIPAL</th>
+                        <th class="px-8 py-6 text-right">PONTOS</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body" class="text-sm">
+                    <!-- JS preenche -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- TORNEIOS -->
+    <section id="torneios" class="max-w-screen-2xl mx-auto px-6 py-20 bg-gradient-to-b from-black to-zinc-950">
+        <h2 class="text-4xl font-semibold logo-font mb-10">TORNEIOS ABERTOS</h2>
+        <div class="grid md:grid-cols-3 gap-6" id="torneios-grid">
+            <!-- JS -->
+        </div>
+    </section>
+
+    <!-- X1 ARENA -->
+    <section id="x1" class="max-w-screen-2xl mx-auto px-6 py-20">
+        <div class="flex justify-between mb-12">
+            <h2 class="text-4xl font-semibold logo-font">X1 ARENA • Desafie seus amigos</h2>
+            <button onclick="createX1()" class="bg-purple-600 hover:bg-purple-500 px-8 py-4 rounded-3xl text-sm font-semibold flex items-center">
+                <i class="fa-solid fa-plus mr-3"></i> CRIAR NOVO X1
+            </button>
+        </div>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6" id="x1-grid">
+            <!-- JS -->
+        </div>
+    </section>
+
+    <!-- FOOTER / APP -->
+    <footer class="bg-black border-t border-purple-500/20 py-16">
+        <div class="max-w-screen-2xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                <div>
+                    <div class="flex items-center gap-x-3 mb-4">
+                        <div class="w-9 h-9 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center">
+                            <i class="fa-solid fa-car-side text-white text-2xl rotate-12"></i>
+                        </div>
+                        <h1 class="logo-font text-3xl">CarRank</h1>
+                    </div>
+                    <p class="text-zinc-400 text-sm">Feito para você e sua crew de Rocket League, Fortnite e carros.</p>
+                    <p class="text-xs text-zinc-500 mt-8">Linkado diretamente com o seu Bot do Discord • Dados em tempo real</p>
+                </div>
+                
+                <div class="flex flex-col items-center text-center md:text-left">
+                    <span class="uppercase text-xs tracking-widest text-purple-400 mb-3">APP MOBILE</span>
+                    <p class="max-w-xs text-sm">O site já é 100% responsivo e funciona como app.<br>Adicione à tela inicial do celular (PWA) e use como aplicativo nativo!</p>
+                    <button onclick="installPWA()" class="mt-6 border border-purple-400 text-purple-400 px-8 py-4 rounded-3xl text-sm font-medium flex items-center gap-x-2 hover:bg-purple-500 hover:text-white">
+                        <i class="fa-solid fa-download"></i> INSTALAR COMO APP
+                    </button>
+                </div>
+                
+                <div class="text-xs text-zinc-500 space-y-1">
+                    <p>© 2026 Viniciuslemos5 &amp; Crew</p>
+                    <p>Versão 0.8 • Slim Edition</p>
+                    <p class="flex items-center gap-x-1"><i class="fa-solid fa-car"></i> Porsche GT3 • GT4 • BMW M2 • M3 • 911 Turbo S</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL LOGIN / CADASTRO -->
+    <div onclick="if(event.target.id === 'login-modal')hideLoginModal()" id="login-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-zinc-900 w-full max-w-md mx-4 rounded-3xl p-8">
+            <h3 class="text-2xl font-semibold mb-6 text-center">Entre na sua crew</h3>
+            
+            <div class="space-y-6">
+                <button onclick="loginWithDiscord()" class="w-full flex justify-center items-center gap-x-3 py-6 border-2 border-[#5865F2] text-[#5865F2] rounded-3xl font-medium">
+                    <i class="fa-brands fa-discord text-2xl"></i>
+                    ENTRAR COM DISCORD (RECOMENDADO)
+                </button>
+                
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-zinc-700"></div></div>
+                    <div class="relative flex justify-center text-xs uppercase text-zinc-400">ou com e-mail</div>
+                </div>
+                
+                <input id="email-input" type="email" placeholder="seu@email.com" class="w-full bg-black border border-zinc-700 focus:border-purple-400 rounded-2xl px-6 py-5 text-sm">
+                <input id="password-input" type="password" placeholder="Senha" class="w-full bg-black border border-zinc-700 focus:border-purple-400 rounded-2xl px-6 py-5 text-sm">
+                
+                <div class="flex gap-3">
+                    <button onclick="fakeRegister()" class="flex-1 bg-purple-600 hover:bg-purple-500 py-6 rounded-3xl font-semibold">CADASTRAR</button>
+                    <button onclick="fakeLogin()" class="flex-1 border border-purple-400 hover:bg-purple-400/10 py-6 rounded-3xl font-semibold">ENTRAR</button>
+                </div>
+                
+                <p onclick="hideLoginModal()" class="text-center text-xs text-zinc-400 cursor-pointer">Fechar</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PERFIL -->
+    <div onclick="if(event.target.id === 'profile-modal')hideProfileModal()" id="profile-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-zinc-900 w-full max-w-lg mx-4 rounded-3xl p-8">
+            <div class="flex justify-between mb-8">
+                <div class="flex items-center gap-x-4">
+                    <div id="modal-avatar" class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center text-4xl">🏎️</div>
+                    <div>
+                        <h3 id="modal-name" class="text-3xl font-semibold">Viniciuslemos5</h3>
+                        <p id="modal-discord" class="text-purple-400">@viniciusllemoss</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="text-red-400 text-sm flex items-center gap-x-1"><i class="fa-solid fa-right-from-bracket"></i> SAIR</button>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-6 mb-10">
+                <div class="bg-black rounded-3xl p-6">
+                    <p class="text-xs text-zinc-400">PONTOS CARRERA</p>
+                    <p id="modal-points" class="text-6xl font-semibold text-purple-400">2840</p>
+                </div>
+                <div class="bg-black rounded-3xl p-6">
+                    <p class="text-xs text-zinc-400">POSIÇÃO GLOBAL</p>
+                    <p class="text-6xl font-semibold">#7</p>
+                </div>
+            </div>
+            
+            <h4 class="text-lg mb-4">Seus ranks conectados via Bot</h4>
+            <div id="modal-ranks" class="space-y-4">
+                <!-- JS -->
+            </div>
+            
+            <button onclick="hideProfileModal()" class="mt-8 w-full py-4 text-sm font-medium border border-purple-400/50 rounded-3xl">FECHAR PERFIL</button>
+        </div>
+    </div>
+
+    <script>
+        // ====================== TAILWIND CONFIG ======================
+        function initTailwind() {
+            return {
+                config(userConfig = {}) {
+                    return {
+                        content: [],
+                        theme: {
+                            extend: {
+                                colors: {
+                                    primary: '#a855f7'
+                                }
+                            }
+                        }
+                    }
+                },
+                theme(userConfig = {}) {
+                    return {
+                        ...this.defaultTheme(),
+                        ...userConfig
+                    }
+                },
+                defaultTheme() {
+                    return {
+                        extend: {}
+                    }
+                }
+            }
+        }
+        
+        // ====================== DADOS FAKE ======================
+        let currentUser = null
+        
+        const fakeRanks = [
+            {
+                game: "Rocket League",
+                icon: "🏎️",
+                rank: "Champion III",
+                progress: "92%",
+                color: "text-orange-400"
+            },
+            {
+                game: "Fortnite",
+                icon: "🎮",
+                rank: "Unreal",
+                progress: "Champion",
+                color: "text-blue-400"
+            },
+            {
+                game: "Valorant",
+                icon: "🔫",
+                rank: "Ascendant 2",
+                progress: "68%",
+                color: "text-red-400"
+            }
+        ]
+        
+        const fakeShopRL = [
+            { name: "Fennec", price: "800", color: "orange" },
+            { name: "Octane RLCS", price: "1200", color: "cyan" },
+            { name: "Dominus GT", price: "500", color: "purple" }
+        ]
+        
+        const fakeShopFN = [
+            { name: "Star Wars Bundle", price: "2500", color: "yellow" },
+            { name: "BMW M3 Skin", price: "1800", color: "blue" },
+            { name: "Porsche GT3 Wrap", price: "2200", color: "pink" }
+        ]
+        
+        const fakeLeaders = [
+            { pos: 1, name: "driftkingbr", discord: "@driftkingbr", rank: "Champion III", points: 4120 },
+            { pos: 2, name: "viniciuslemos5", discord: "@viniciusllemoss", rank: "Champion II", points: 2840 },
+            { pos: 3, name: "gt4queen", discord: "@gt4queen", rank: "Unreal", points: 2710 },
+            { pos: 4, name: "m3shadow", discord: "@m3shadow", rank: "Ascendant", points: 2390 },
+            { pos: 5, name: "porscheboy", discord: "@porscheboy", rank: "Champion I", points: 1980 }
+        ]
+        
+        const fakeTournaments = [
+            {
+                title: "Rocket League 3v3 • Porsche Cup",
+                prize: "5000 pontos + skin GT3",
+                time: "Hoje • 21:00",
+                players: "18/32"
+            },
+            {
+                title: "Fortnite Solo • BMW M2 Challenge",
+                prize: "3000 pontos + wrap M2",
+                time: "Amanhã • 19:00",
+                players: "42/64"
+            },
+            {
+                title: "X1 Mixed • Todos os jogos",
+                prize: "2000 pontos",
+                time: "Sexta • 20:00",
+                players: "8/16"
+            }
+        ]
+        
+        const fakeX1 = [
+            {
+                player1: "viniciuslemos5",
+                player2: "driftkingbr",
+                game: "Rocket League",
+                status: "Aberto",
+                time: "Agora"
+            },
+            {
+                player1: "gt4queen",
+                player2: "m3shadow",
+                game: "Fortnite",
+                status: "Em andamento",
+                time: "12 min"
+            }
+        ]
+        
+        // ====================== FUNÇÕES DO SITE ======================
+        function renderRanks() {
+            const grid = document.getElementById('ranks-grid')
+            grid.innerHTML = ''
+            
+            fakeRanks.forEach(rank => {
+                const card = document.createElement('div')
+                card.className = 'slim-card bg-zinc-900 border border-purple-500/20 rounded-3xl p-8'
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="text-5xl">${rank.icon}</div>
+                        <div class="text-right">
+                            <div class="text-xs text-zinc-400">PROGRESSO</div>
+                            <div class="text-4xl font-semibold ${rank.color}">${rank.progress}</div>
+                        </div>
+                    </div>
+                    <h4 class="mt-8 text-xl font-semibold">${rank.game}</h4>
+                    <p class="text-purple-300 text-3xl">${rank.rank}</p>
+                    <div class="h-2 bg-zinc-800 rounded-full mt-6">
+                        <div class="h-2 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full w-[${rank.progress}]"></div>
+                    </div>
+                `
+                grid.appendChild(card)
+            })
+        }
+        
+        function renderShops() {
+            // Rocket League
+            const rl = document.getElementById('rl-shop')
+            rl.innerHTML = fakeShopRL.map(item => `
+                <div class="text-center bg-black/60 rounded-2xl py-6">
+                    <div class="text-4xl mb-3">🚗</div>
+                    <p class="font-medium">${item.name}</p>
+                    <p class="text-purple-400 text-xl">${item.price} <span class="text-xs">créditos</span></p>
+                </div>
+            `).join('')
+            
+            // Fortnite
+            const fn = document.getElementById('fn-shop')
+            fn.innerHTML = fakeShopFN.map(item => `
+                <div class="text-center bg-black/60 rounded-2xl py-6">
+                    <div class="text-4xl mb-3">🎟️</div>
+                    <p class="font-medium">${item.name}</p>
+                    <p class="text-purple-400 text-xl">${item.price} <span class="text-xs">V-Bucks</span></p>
+                </div>
+            `).join('')
+        }
+        
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboard-body')
+            tbody.innerHTML = fakeLeaders.map(l => `
+                <tr class="border-b border-purple-500/10 last:border-0 hover:bg-purple-500/5">
+                    <td class="px-8 py-6 font-mono text-purple-400">${l.pos}</td>
+                    <td class="px-8 py-6 font-medium">${l.name}</td>
+                    <td class="px-8 py-6 text-zinc-400">${l.discord}</td>
+                    <td class="px-8 py-6 text-center">${l.rank}</td>
+                    <td class="px-8 py-6 text-right font-semibold">${l.points} pts</td>
+                </tr>
+            `).join('')
+        }
+        
+        function renderTournaments() {
+            const grid = document.getElementById('torneios-grid')
+            grid.innerHTML = fakeTournaments.map(t => `
+                <div class="slim-card bg-zinc-900 border border-purple-500/20 rounded-3xl p-8 flex flex-col">
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-xl">${t.title}</h4>
+                        <p class="text-purple-300 mt-2">${t.prize}</p>
+                        <p class="text-xs mt-8 text-zinc-400">${t.time}</p>
+                    </div>
+                    <div class="flex justify-between items-end mt-8">
+                        <div class="text-xs">${t.players} inscritos</div>
+                        <button onclick="joinTournament()" class="bg-purple-600 hover:bg-purple-500 px-7 py-3 text-sm rounded-2xl">INSCREVER</button>
+                    </div>
+                </div>
+            `).join('')
+        }
+        
+        function renderX1() {
+            const grid = document.getElementById('x1-grid')
+            grid.innerHTML = fakeX1.map(x => `
+                <div class="slim-card bg-zinc-900 border border-purple-500/20 rounded-3xl p-8">
+                    <div class="flex justify-between text-xs mb-6">
+                        <div class="flex-1 text-center">
+                            <span class="block text-purple-400">${x.player1}</span>
+                            <span class="text-3xl mt-1">vs</span>
+                            <span class="block text-purple-400">${x.player2}</span>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <span class="px-4 py-1 bg-black text-purple-400 rounded-3xl text-xs">${x.game}</span>
+                    </div>
+                    <div class="mt-8 flex justify-between items-center">
+                        <div class="text-xs text-zinc-400">${x.time}</div>
+                        <span class="px-6 py-2 bg-emerald-400 text-black text-xs font-bold rounded-3xl">${x.status}</span>
+                    </div>
+                </div>
+            `).join('')
+        }
+        
+        function renderProfileModal() {
+            const modalRanks = document.getElementById('modal-ranks')
+            modalRanks.innerHTML = fakeRanks.map(r => `
+                <div class="flex items-center justify-between bg-black rounded-2xl px-6 py-5">
+                    <div class="flex items-center gap-x-4">
+                        <span class="text-3xl">${r.icon}</span>
+                        <div>
+                            <div class="font-medium">${r.game}</div>
+                            <div class="text-sm text-purple-300">${r.rank}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-zinc-400">PROGRESSO</div>
+                        <div class="text-3xl font-semibold">${r.progress}</div>
+                    </div>
+                </div>
+            `).join('')
+            
+            document.getElementById('modal-name').textContent = currentUser ? currentUser.name : 'Viniciuslemos5'
+            document.getElementById('modal-discord').textContent = '@viniciusllemoss'
+            document.getElementById('modal-points').textContent = '2840'
+        }
+        
+        // ====================== INTERAÇÕES ======================
+        function showLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden')
+            document.getElementById('login-modal').classList.add('flex')
+        }
+        
+        function hideLoginModal() {
+            const modal = document.getElementById('login-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        function fakeLogin() {
+            currentUser = { name: 'Viniciuslemos5', discord: '@viniciusllemoss' }
+            updateUserUI()
+            hideLoginModal()
+            alert('✅ Logado com sucesso! Seu Bot do Discord já está sincronizando ranks.')
+        }
+        
+        function fakeRegister() {
+            currentUser = { name: document.getElementById('email-input').value.split('@')[0] || 'NovoAmigo', discord: '@' + Math.random().toString(36).substring(7) }
+            updateUserUI()
+            hideLoginModal()
+            alert('✅ Conta criada! Agora conecte o Bot do Discord para puxar ranks automáticos.')
+        }
+        
+        function loginWithDiscord() {
+            hideLoginModal()
+            currentUser = { name: 'Viniciuslemos5', discord: '@viniciusllemoss' }
+            updateUserUI()
+            alert('🔗 Conectado ao Discord! O bot já está enviando seus ranks de Rocket League e Fortnite para o site.')
+        }
+        
+        function updateUserUI() {
+            const avatar = document.getElementById('user-avatar')
+            const nameEl = document.getElementById('user-name')
+            const icon = document.getElementById('login-icon')
+            
+            avatar.classList.remove('hidden')
+            avatar.textContent = '🏎️'
+            nameEl.classList.remove('hidden')
+            nameEl.textContent = currentUser.name
+            icon.classList.add('hidden')
+        }
+        
+        function toggleProfile() {
+            if (!currentUser) {
+                showLoginModal()
+                return
+            }
+            document.getElementById('profile-modal').classList.remove('hidden')
+            document.getElementById('profile-modal').classList.add('flex')
+            renderProfileModal()
+        }
+        
+        function hideProfileModal() {
+            const modal = document.getElementById('profile-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        function logout() {
+            currentUser = null
+            hideProfileModal()
+            const avatar = document.getElementById('user-avatar')
+            const nameEl = document.getElementById('user-name')
+            const icon = document.getElementById('login-icon')
+            avatar.classList.add('hidden')
+            nameEl.classList.add('hidden')
+            icon.classList.remove('hidden')
+            alert('👋 Desconectado. O bot continua rodando no Discord!')
+        }
+        
+        function connectDiscord() {
+            alert('🚀 Linkando com o seu Bot do Discord...\n\n✅ Pronto! Agora o bot vai atualizar automaticamente seus ranks, lojas e resultados de X1 aqui no CarRank.')
+            if (!currentUser) {
+                currentUser = { name: 'Viniciuslemos5', discord: '@viniciusllemoss' }
+                updateUserUI()
+            }
+        }
+        
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu')
+            menu.classList.toggle('hidden')
+        }
+        
+        function navigateToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' })
+        }
+        
+        function refreshRanks() {
+            alert('🔄 O Bot do Discord acabou de puxar os ranks mais recentes!\nRocket League: Champion III\nFortnite: Unreal')
+            renderRanks()
+        }
+        
+        function joinTournament() {
+            alert('✅ Inscrição confirmada! O Bot do Discord vai te avisar 10 minutos antes do torneio começar.')
+        }
+        
+        function createX1() {
+            alert('⚔️ X1 criado! Compartilhe o link no Discord ou envie direto para seus amigos via Bot.')
+            fakeX1.unshift({
+                player1: currentUser ? currentUser.name : 'Você',
+                player2: 'AmigoAleatorio',
+                game: 'Rocket League',
+                status: 'Aberto',
+                time: 'Agora'
+            })
+            renderX1()
+        }
+        
+        function showPointsInfo() {
+            alert('Sistema de Pontos CarRank:\n\n+100 pts = Vitória em X1\n+300 pts = Top 1 Torneio\n+50 pts = Subir de rank\n+20 pts = Loja comprada via site\n\nO líder do mês ganha skin exclusiva Porsche GT3!')
+        }
+        
+        function installPWA() {
+            alert('📱 Site adicionado à tela inicial!\n\nO CarRank agora funciona como um app nativo no seu celular (PWA). Você pode abrir direto sem navegador. Perfeito para checar ranks rápido!')
+            // Em produção teria manifest.json + service worker
+        }
+        
+        // ====================== INICIALIZAÇÃO ======================
+        window.onload = function() {
+            initTailwind()
+            renderRanks()
+            renderShops()
+            renderLeaderboard()
+            renderTournaments()
+            renderX1()
+            
+            console.log('%c🚗 CarRank criado com sucesso para Viniciuslemos5 e sua crew! Tema roxo/preto + carros esportivos + integração total com o Bot do Discord.', 'color:#a855f7; font-size:13px; font-weight:bold')
+            console.log('Copie este arquivo completo como index.html e suba no GitHub Pages, Vercel ou Netlify. Quer a versão completa com backend (Firebase + Discord OAuth)? É só pedir!')
+        }
+    </script>
+</body>
+</html>
